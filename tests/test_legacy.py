@@ -32,3 +32,16 @@ def test_verification_lock():
 def test_missing_live_voice_config_is_explicit():
     sid=new("web-voice")
     assert client.post(f"/api/v1/sessions/{sid}/livekit-token").status_code==503
+
+def test_closed_session_cannot_reuse_order_tools(monkeypatch):
+    monkeypatch.setattr(app_module, "CALLS", {})
+
+    with TestClient(app) as client:
+        response = client.post("/api/v1/sessions", json={"channel": "web-chat"})
+        assert response.status_code == 200
+        sid = response.json()["session_id"]
+        route = f"/api/v1/sessions/{sid}"
+        assert client.post(route + "/verify", json={"customer_id": "C100", "code": "2468"}).status_code == 200
+        assert client.get(route + "/orders").status_code == 200
+        assert client.post(route + "/end").status_code == 200
+        assert client.get(route + "/orders").status_code == 409
