@@ -1,5 +1,13 @@
 # LSK Enterprise Voice AI — FDE
 
+## Release evidence
+
+Review the [runtime source](https://github.com/nolet7/lsk-enterprise-voice-ai-fde/tree/production) and [validation entry point](https://github.com/nolet7/lsk-enterprise-voice-ai-fde/blob/production/.github/workflows/ci.yml).
+
+Eight local contract and legacy tests passed on the runtime branch.
+
+Validate real LiveKit audio with synthetic callers. Record connection and response latency, interruption handling, human handoff, redaction, operator alerting, and rollback.
+
 Fictional B2B food ingredients distributor. Existing contact center first; AI augmentation second. No manufacturing features.
 
 ## Promotion process
