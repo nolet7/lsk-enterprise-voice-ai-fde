@@ -43,11 +43,13 @@ def get_call(sid):
     return c
 def verified(sid):
     c=get_call(sid)
+    if c["state"] in ("ended", "transferred"):
+        raise HTTPException(409, "Session closed")
     if not c["verified"]:
         raise HTTPException(403,"Customer verification required")
     return c
 def operator(key):
-    if not hmac.compare_digest(key or "", OPERATOR_KEY):
+    if not hmac.compare_digest((key or "").encode("utf-8"), OPERATOR_KEY.encode("utf-8")):
         raise HTTPException(401,"Operator key required")
 def event(sid, kind, data=None):
     EVENTS.append({"at":time.time(),"session":sid,"type":kind,"data":data or {}})
@@ -79,7 +81,7 @@ def verify(sid:str, data:Verify):
         if c.get("failed_verifications",0)>=3:
             raise HTTPException(429,"Verification locked; transfer to human")
         person=CUSTOMERS.get(data.customer_id)
-        if not person or person["tenant"]!=TENANT or not hmac.compare_digest(data.code,person["pin"]):
+        if not person or person["tenant"]!=TENANT or not hmac.compare_digest(data.code.encode("utf-8"), person["pin"].encode("utf-8")):
             c["failed_verifications"]=c.get("failed_verifications",0)+1
             event(sid,"verify_failed")
             raise HTTPException(403,"Verification failed")
